@@ -12,7 +12,7 @@ Dieses Verzeichnis enthält das bestehende Cloudflare-Backend für GudeliusVerme
 - **Empfänger:** `jost@gudeliusvermessung.de`
 - **Admin-Zugang:** Cloudflare Access mit One-time PIN; der technische Token-Fallback ist deaktiviert
 - **Admin-Allowlist:** zusätzlich serverseitig im Worker auf `gudeliusvermessung@web.de` und `jost@gudeliusvermessung.de` begrenzt (`ADMIN_ALLOWED_EMAILS`)
-- **Erlaubter Browser-Origin:** `ALLOWED_ORIGIN=https://gudverm.github.io`
+- **Erlaubte Browser-Origins:** `ALLOWED_ORIGIN=https://gudverm.github.io,https://www.gudeliusvermessung.de,https://gudeliusvermessung.de`
 - **Öffentliche R2-Ausgabe:** `PUBLIC_MEDIA_ENABLED=true` – veröffentlichte CMS-Bilder werden live aus R2 ausgeliefert
 - **Token-Fallback:** `ADMIN_TOKEN_FALLBACK_ENABLED=false`
 
@@ -51,7 +51,7 @@ Die Secret-Werte dürfen niemals in GitHub, Konfigurationsdateien oder Dokumenta
 `wrangler.jsonc` enthält:
 
 ```text
-ALLOWED_ORIGIN=https://gudverm.github.io
+ALLOWED_ORIGIN=https://gudverm.github.io,https://www.gudeliusvermessung.de,https://gudeliusvermessung.de
 BREVO_FROM_EMAIL=gudeliusvermessung@web.de
 BREVO_FROM_NAME=GudeliusVermessung
 CONTACT_EMAIL_TO=jost@gudeliusvermessung.de

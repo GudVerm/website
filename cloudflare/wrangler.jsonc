@@ -7,7 +7,7 @@
     "enabled": true
   },
   "vars": {
-    "ALLOWED_ORIGIN": "https://gudverm.github.io",
+    "ALLOWED_ORIGIN": "https://gudverm.github.io,https://www.gudeliusvermessung.de,https://gudeliusvermessung.de",
     "BREVO_FROM_EMAIL": "gudeliusvermessung@web.de",
     "BREVO_FROM_NAME": "GudeliusVermessung",
     "CONTACT_EMAIL_TO": "jost@gudeliusvermessung.de",

@@ -24,7 +24,8 @@ const wrangler=readFileSync(resolve(root,"cloudflare/wrangler.jsonc"),"utf8");
 const publicSite=(wrangler.match(/"PUBLIC_SITE_URL"\s*:\s*"([^"]+)"/)||[])[1]||"";
 const allowedOrigin=(wrangler.match(/"ALLOWED_ORIGIN"\s*:\s*"([^"]+)"/)||[])[1]||"";
 assert(publicSite===active?.public_base,"Worker PUBLIC_SITE_URL stimmt nicht mit aktiver Staging-Umgebung überein.");
-assert(allowedOrigin===active?.allowed_origin,"Worker ALLOWED_ORIGIN stimmt nicht mit aktiver Staging-Umgebung überein.");
+const allowedOrigins = allowedOrigin.split(",").map(origin => origin.trim());
+assert(allowedOrigins.includes(active?.allowed_origin), "Worker ALLOWED_ORIGIN enthält die aktive Staging-Adresse nicht.");
 
 const pages=[
  "index.html","projekte/index.html","technik/index.html","unternehmen/index.html","kontakt/index.html",
