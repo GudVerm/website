@@ -906,6 +906,7 @@ async function sendContactNotification(env, inquiry) {
   }
 
   const recipient = env.CONTACT_EMAIL_TO;
+  const bccRecipient = (env.CONTACT_EMAIL_BCC || "").trim();
   const senderName = cleanSingleLine(env.BREVO_FROM_NAME || "GudeliusVermessung", 120) || "GudeliusVermessung";
   const adminUrl = new URL("anfragen/", adminAppUrl(env)).toString();
   const subject = `Neue Projektanfrage: ${inquiry.subject}`;
@@ -949,6 +950,9 @@ async function sendContactNotification(env, inquiry) {
         name: "GudeliusVermessung",
         email: recipient
       }],
+      ...(bccRecipient && bccRecipient.toLowerCase() !== recipient.trim().toLowerCase()
+        ? { bcc: [{ email: bccRecipient }] }
+        : {}),
       replyTo: {
         name: inquiry.name,
         email: inquiry.email

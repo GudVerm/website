@@ -10,6 +10,7 @@ Dieses Verzeichnis enthält das bestehende Cloudflare-Backend für GudeliusVerme
 - **Transaktionsmail:** Brevo API über das Secret `BREVO_API_KEY`
 - **Absender:** verifizierter Brevo-Sender `gudeliusvermessung@web.de`
 - **Empfänger:** `jost@gudeliusvermessung.de`
+- **Blindkopie:** `gudeliusvermessung@web.de`
 - **Admin-Zugang:** Cloudflare Access mit One-time PIN; der technische Token-Fallback ist deaktiviert
 - **Admin-Allowlist:** zusätzlich serverseitig im Worker auf `gudeliusvermessung@web.de` und `jost@gudeliusvermessung.de` begrenzt (`ADMIN_ALLOWED_EMAILS`)
 - **Erlaubte Browser-Origins:** `ALLOWED_ORIGIN=https://gudverm.github.io,https://www.gudeliusvermessung.de,https://gudeliusvermessung.de`
@@ -55,6 +56,7 @@ ALLOWED_ORIGIN=https://gudverm.github.io,https://www.gudeliusvermessung.de,https
 BREVO_FROM_EMAIL=gudeliusvermessung@web.de
 BREVO_FROM_NAME=GudeliusVermessung
 CONTACT_EMAIL_TO=jost@gudeliusvermessung.de
+CONTACT_EMAIL_BCC=gudeliusvermessung@web.de
 PUBLIC_MEDIA_ENABLED=true
 ADMIN_ALLOWED_EMAILS=gudeliusvermessung@web.de,jost@gudeliusvermessung.de
 ```
