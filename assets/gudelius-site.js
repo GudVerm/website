@@ -274,24 +274,43 @@ document.addEventListener('DOMContentLoaded', () => {
       if(element.classList.contains("hero")){
         const heroImage=element.querySelector(".hero-background");
         if(heroImage){
+          // Keep the existing image visible until the CMS replacement has decoded.
+          // This avoids blank heroes in Firefox and a transient, differently cropped
+          // responsive fallback in Edge / Chromium while the new image loads.
           const fallback=heroImage.currentSrc||heroImage.src;
           const fallbackSrcset=heroImage.getAttribute("srcset");
           const fallbackSizes=heroImage.getAttribute("sizes");
-          const revealHero=()=>{heroImage.removeEventListener("error",restoreHero);markCmsMediaReady(element)};
-          const restoreHero=()=>{
-            heroImage.removeEventListener("load",revealHero);
-            heroImage.removeEventListener("error",restoreHero);
-            heroImage.src=fallback;
-            if(fallbackSrcset)heroImage.setAttribute("srcset",fallbackSrcset);else heroImage.removeAttribute("srcset");
-            if(fallbackSizes)heroImage.setAttribute("sizes",fallbackSizes);else heroImage.removeAttribute("sizes");
-            markCmsMediaReady(element);
+          markCmsMediaReady(element);
+          const pendingHero=new Image();
+          pendingHero.decoding="async";
+          pendingHero.onerror=()=>markCmsMediaReady(element);
+          pendingHero.onload=async()=>{
+            try{
+              if(typeof pendingHero.decode==="function")await pendingHero.decode();
+            }catch{
+              // The original, already visible image remains the safe fallback.
+              markCmsMediaReady(element);
+              return;
+            }
+            if(!heroImage.isConnected)return;
+            const revealHero=()=>{heroImage.removeEventListener("error",restoreHero);markCmsMediaReady(element)};
+            const restoreHero=()=>{
+              heroImage.removeEventListener("load",revealHero);
+              heroImage.removeEventListener("error",restoreHero);
+              heroImage.src=fallback;
+              if(fallbackSrcset)heroImage.setAttribute("srcset",fallbackSrcset);else heroImage.removeAttribute("srcset");
+              if(fallbackSizes)heroImage.setAttribute("sizes",fallbackSizes);else heroImage.removeAttribute("sizes");
+              markCmsMediaReady(element);
+            };
+            heroImage.addEventListener("load",revealHero,{once:true});
+            heroImage.addEventListener("error",restoreHero,{once:true});
+            heroImage.removeAttribute("srcset");
+            heroImage.removeAttribute("sizes");
+            heroImage.src=url;
+            applyCmsImageLayout(heroImage,layout);
+            if(heroImage.complete&&heroImage.naturalWidth>0)revealHero();
           };
-          heroImage.addEventListener("load",revealHero,{once:true});
-          heroImage.addEventListener("error",restoreHero,{once:true});
-          heroImage.removeAttribute("srcset");
-          heroImage.removeAttribute("sizes");
-          heroImage.src=url;
-          applyCmsImageLayout(heroImage,layout);
+          pendingHero.src=url;
           return;
         }
       }
