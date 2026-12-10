@@ -1203,6 +1203,16 @@ img[data-cms-media].cms-media-ready,
   .pic[data-cms-bg].cms-media-ready{animation:none!important}
 }
 
+/* Startseiten-Hero: sichtbares, browserstabiles Bild-Fallback statt
+   opacity/Nullsekunden-Animation. Die gespeicherten CMS-Crop-Werte bleiben erhalten. */
+.home-page .hero[data-cms-bg] .hero-background{
+  opacity:1;
+  animation:none;
+  transition:none;
+  max-width:none;
+  transform-box:border-box;
+}
+
 /* Viewport-gesteuerte CMS-Bilder: kein Fallback-Aufblitzen beim Scrollen. */
 img[data-cms-media].cms-media-lazy-pending:not(.cms-media-ready),
 .pic[data-cms-bg].cms-media-lazy-pending:not(.cms-media-ready){
