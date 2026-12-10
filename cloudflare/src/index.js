@@ -5,7 +5,7 @@ const MAX_CONTACT_UPDATE_BYTES = 8 * 1024;
 const MAX_ANALYTICS_BYTES = 4096;
 const ANALYTICS_RETENTION_DAYS = 370;
 const CONTENT_HISTORY_LIMIT = 2000;
-const WORKER_RELEASE = "2026-10-09.2";
+const WORKER_RELEASE = "2026-12-10.1";
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const ALLOWED_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
@@ -242,6 +242,14 @@ export default {
             notificationSent = true;
           } catch (emailError) {
             console.error("Kontaktanfrage gespeichert, E-Mail-Benachrichtigung fehlgeschlagen:", emailError);
+          }
+
+          if (notificationSent) {
+            try {
+              await sendContactConfirmation(env, email);
+            } catch (emailError) {
+              console.error("Dankesmail für Projektanfrage fehlgeschlagen:", id, emailError);
+            }
           }
 
           return json({
@@ -907,7 +915,6 @@ async function sendContactNotification(env, inquiry) {
 
   const recipient = env.CONTACT_EMAIL_TO;
   const bccRecipient = (env.CONTACT_EMAIL_BCC || "").trim();
-  const senderName = cleanSingleLine(env.BREVO_FROM_NAME || "GudeliusVermessung", 120) || "GudeliusVermessung";
   const adminUrl = new URL("anfragen/", adminAppUrl(env)).toString();
   const subject = `Neue Projektanfrage: ${inquiry.subject}`;
 
@@ -934,6 +941,39 @@ async function sendContactNotification(env, inquiry) {
     </div>
   `;
 
+  await sendBrevoEmail(env, {
+    to: [{
+      name: "GudeliusVermessung",
+      email: recipient
+    }],
+    ...(bccRecipient && bccRecipient.toLowerCase() !== recipient.trim().toLowerCase()
+      ? { bcc: [{ email: bccRecipient }] }
+      : {}),
+    replyTo: {
+      name: inquiry.name,
+      email: inquiry.email
+    },
+    subject,
+    htmlContent: html,
+    tags: ["kontaktformular"]
+  });
+}
+
+async function sendContactConfirmation(env, email) {
+  await sendBrevoEmail(env, {
+    to: [{ email }],
+    subject: "Vielen Dank für Ihre Projektanfrage",
+    textContent: [
+      "Guten Tag,",
+      "vielen Dank für Ihre Projektanfrage. Wir haben Ihre Nachricht erhalten und melden uns bei Ihnen.",
+      "Freundliche Grüße\nGudeliusVermessung"
+    ].join("\n\n"),
+    tags: ["kontaktformular-bestaetigung"]
+  });
+}
+
+async function sendBrevoEmail(env, message) {
+  const senderName = cleanSingleLine(env.BREVO_FROM_NAME || "GudeliusVermessung", 120) || "GudeliusVermessung";
   const response = await fetch(BREVO_API_URL, {
     method: "POST",
     headers: {
@@ -946,20 +986,7 @@ async function sendContactNotification(env, inquiry) {
         name: senderName,
         email: env.BREVO_FROM_EMAIL
       },
-      to: [{
-        name: "GudeliusVermessung",
-        email: recipient
-      }],
-      ...(bccRecipient && bccRecipient.toLowerCase() !== recipient.trim().toLowerCase()
-        ? { bcc: [{ email: bccRecipient }] }
-        : {}),
-      replyTo: {
-        name: inquiry.name,
-        email: inquiry.email
-      },
-      subject,
-      htmlContent: html,
-      tags: ["kontaktformular"]
+      ...message
     })
   });
 

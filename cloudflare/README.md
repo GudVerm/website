@@ -8,7 +8,7 @@ Dieses Verzeichnis enthält das bestehende Cloudflare-Backend für GudeliusVerme
 - **D1:** `DB` → `gudelius-cms-db`
 - **R2:** `MEDIA` → `gudelius-media`
 - **Transaktionsmail:** Brevo API über das Secret `BREVO_API_KEY`
-- **Absender:** verifizierter Brevo-Sender `gudeliusvermessung@web.de`
+- **Absender:** Brevo-Sender `jost@gudeliusvermessung.de`
 - **Empfänger:** `jost@gudeliusvermessung.de`
 - **Blindkopie:** `gudeliusvermessung@web.de`
 - **Admin-Zugang:** Cloudflare Access mit One-time PIN; der technische Token-Fallback ist deaktiviert
@@ -19,7 +19,7 @@ Dieses Verzeichnis enthält das bestehende Cloudflare-Backend für GudeliusVerme
 
 Die kostenpflichtige Cloudflare-Email-Sending-Bindung wird nicht mehr verwendet. Damit entstehen für das Kontaktformular derzeit keine Cloudflare-Email-Sending-Kosten. Wix, Domain-DNS und bestehende E-Mail-DNS-Einträge werden dadurch nicht verändert.
 
-Die aktuelle Worker-Releasekennung im Repository ist `2026-10-09.2`.
+Die aktuelle Worker-Releasekennung im Repository ist `2026-12-10.1`.
 
 ## Secrets
 
@@ -53,7 +53,7 @@ Die Secret-Werte dürfen niemals in GitHub, Konfigurationsdateien oder Dokumenta
 
 ```text
 ALLOWED_ORIGIN=https://gudverm.github.io,https://www.gudeliusvermessung.de,https://gudeliusvermessung.de
-BREVO_FROM_EMAIL=gudeliusvermessung@web.de
+BREVO_FROM_EMAIL=jost@gudeliusvermessung.de
 BREVO_FROM_NAME=GudeliusVermessung
 CONTACT_EMAIL_TO=jost@gudeliusvermessung.de
 CONTACT_EMAIL_BCC=gudeliusvermessung@web.de
@@ -74,7 +74,8 @@ ADMIN_ALLOWED_EMAILS=gudeliusvermessung@web.de,jost@gudeliusvermessung.de
 7. speichert die Anfrage zuerst in D1,
 8. sendet danach die Benachrichtigung über Brevos Transactional-Email-API,
 9. setzt die Formularadresse als `Reply-To`,
-10. speichert keine Formularinhalte in der Analytics-Tabelle.
+10. sendet nach Annahme der internen Benachrichtigung durch Brevo eine Dankesmail an die Formularadresse,
+11. speichert keine Formularinhalte in der Analytics-Tabelle.
 
 Ein Fehler beim E-Mail-Versand löscht die bereits gespeicherte D1-Anfrage nicht.
 
